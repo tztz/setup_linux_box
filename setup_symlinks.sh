@@ -240,7 +240,6 @@ function start {
     create_symlink "$ORIGIN_HOME_FOLDER/.config/go"           env                 "$HOME_FOLDER/.config/go"                     0 0
     create_symlink "$ORIGIN_HOME_FOLDER/.config/gcloud"       configurations      "$HOME_FOLDER/.config/gcloud"                 0 0
     create_symlink "$ORIGIN_HOME_FOLDER/.config/gcloud"       active_config       "$HOME_FOLDER/.config/gcloud"                 0 0
-    create_symlink "$ORIGIN_HOME_FOLDER/.config/Code/User"    prompts             "$HOME_FOLDER/.config/Code/User"              0 0
 
     create_symlink "$ORIGIN_HOME_FOLDER/.local/share"         k9s                 "$HOME_FOLDER/.local/share"                   0 0
 
