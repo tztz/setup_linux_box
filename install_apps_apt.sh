@@ -6,11 +6,15 @@
 # default Ubuntu repositories.
 #
 
-if [[ "$BASE_FOLDER" == '' ]]; then
+set -euo pipefail
+
+if [[ "${BASE_FOLDER:-}" == '' ]]; then
     BASE_FOLDER=~/mydata/projects/private/shell-tools/setup_linux_box
 fi
 
 # --- First, add the GPG keys
+
+sudo install -m 0755 -d /usr/share/keyrings
 
 # Microsoft signing key
 curl -fsSL https://packages.microsoft.com/keys/microsoft.asc | sudo gpg --batch --yes --dearmor -o /usr/share/keyrings/microsoft.gpg || { echo "ERROR: Failed to add Microsoft GPG key" >&2; exit 1; }

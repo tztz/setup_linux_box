@@ -4,7 +4,9 @@
 # This script installs applications via the yay package manager.
 #
 
-if [[ "$BASE_FOLDER" == '' ]]; then
+set -euo pipefail
+
+if [[ "${BASE_FOLDER:-}" == '' ]]; then
     BASE_FOLDER=~/mydata/projects/private/shell-tools/setup_linux_box
 fi
 

@@ -10,7 +10,9 @@
 # Do not install both!
 #
 
-if [[ "$BASE_FOLDER" == '' ]]; then
+set -euo pipefail
+
+if [[ "${BASE_FOLDER:-}" == '' ]]; then
     BASE_FOLDER=~/mydata/projects/private/shell-tools/setup_linux_box
 fi
 

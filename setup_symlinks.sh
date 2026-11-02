@@ -5,6 +5,8 @@
 # All relevant files and folders are centralized in the ~/mydata folder.
 #
 
+set -euo pipefail
+
 # No trailing slashes here!
 HOME_FOLDER=$HOME
 ORIGIN_HOME_FOLDER=$HOME/mydata
@@ -17,6 +19,17 @@ function add_trailing_slash_if_needed {
     local last_char="${the_path:length-1:1}"
     [[ "${last_char}" != "/" ]] && the_path="${the_path}/"
     echo "${the_path}"
+}
+
+function run_as_target {
+    local as_sudo="${1}"
+    shift
+
+    if [[ "$as_sudo" -eq 1 ]]; then
+        sudo "$@"
+    else
+        "$@"
+    fi
 }
 
 #
@@ -79,31 +92,32 @@ function create_symlink {
     if [[ $DELETE_ALL_SYMLINKS -eq 1 ]]; then
         echo "${delete_symlink_msg}"
         if [[ -L "${fq_path_to_dest_target}" ]]; then
-            sudo -u "${sudo_name}" rm "${fq_path_to_dest_target}"
+            run_as_target "$as_sudo" rm "${fq_path_to_dest_target}"
         fi
         do_create_symlink=0
     fi
 
     if [[ $DELETE_ALL_BACKUPS -eq 1 ]]; then
         echo "${delete_all_backups_msg}"
-        sudo -u "${sudo_name}" rm -rf "${fq_path_to_dest_target}".setup_symlinks_backup_*
+        run_as_target "$as_sudo" rm -rf "${fq_path_to_dest_target}".setup_symlinks_backup_*
         do_create_symlink=0
     fi
 
     if [[ $do_create_symlink -eq 1 ]]; then
         if [[ -e "${fq_path_to_origin_target}" || $force_creating -eq 1 ]]; then
             # Only if target in the origin folder exists or $force_creating is true:
+            run_as_target "$as_sudo" mkdir -p "${dest_folder}"
 
             if [[ -e "${fq_path_to_dest_target}" || -L "${fq_path_to_dest_target}" && ! -e "${fq_path_to_dest_target}" ]]; then
                 # If target exists or is broken link
                 echo "${backup_msg}"
-                sudo -u "${sudo_name}" mv "${fq_path_to_dest_target}" "${fq_path_to_dest_target}.setup_symlinks_backup_${backup_timestamp}"
+                run_as_target "$as_sudo" mv "${fq_path_to_dest_target}" "${fq_path_to_dest_target}.setup_symlinks_backup_${backup_timestamp}"
             else
                 echo "Skipping b/c nothing to do: ${backup_msg}"
             fi
 
             echo "${ln_msg}"
-            sudo -u "${sudo_name}" ln -s "${fq_path_to_origin_target}" "${fq_path_to_dest_target}"
+            run_as_target "$as_sudo" ln -s "${fq_path_to_origin_target}" "${fq_path_to_dest_target}"
         else
             echo "Skipping: ${backup_msg}"
             echo "Skipping: ${ln_msg}"
@@ -195,6 +209,12 @@ function start {
 
         echo_heading "Sourcing custom shell files"
         append_to_file ". $ORIGIN_HOME_FOLDER/dotfiles-private/${rc_file}_custom" "$HOME_FOLDER/$rc_file"
+        if command -v devbox >/dev/null 2>&1; then
+            local devbox_shellenv='eval "$(devbox global shellenv)"'
+            if ! grep -qxF "$devbox_shellenv" "$HOME_FOLDER/$rc_file"; then
+                printf '\n%s\n' "$devbox_shellenv" >> "$HOME_FOLDER/$rc_file"
+            fi
+        fi
         echo_heading "Done sourcing"
     fi
 

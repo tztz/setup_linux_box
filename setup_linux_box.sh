@@ -2,6 +2,7 @@
 set -uo pipefail
 
 BASE_FOLDER=~/mydata/projects/private/shell-tools/setup_linux_box
+SETUP_FAILED=0
 
 TEXT_COLOR_LIGHTRED='\033[1;31m'
 TEXT_COLOR_ORANGE='\033[0;33m'
@@ -29,9 +30,11 @@ function print_ok() {
 }
 
 function print_fail() {
-    local message="$1"
+    local message="${1:-}"
+    SETUP_FAILED=1
     echo -e "${TEXT_COLOR_LIGHTRED}FAILED.${TEXT_COLOR_OFF}"
     [ -n "$message" ] && echo -e "${TEXT_COLOR_LIGHTRED}$message${TEXT_COLOR_OFF}"
+    return 0
 }
 
 ####################################################################################
@@ -78,7 +81,7 @@ print_ok || print_fail
 
 print_headline "Copy Java TrustStore(s) in place"
 
-"$BASE_FOLDER/setup_java_truststore_rewe.sh" && \
+"$BASE_FOLDER/setup_java_truststore_rewe.sh" "$HOME/.sdkman/candidates/java/current" && \
 print_ok || print_fail
 
 ####################################################################################
@@ -98,8 +101,13 @@ print_ok || print_fail
 
 print_headline "Install nix packages via Devbox"
 
-"$BASE_FOLDER/install_apps_devbox.sh" && \
-print_ok || print_fail
+if "$BASE_FOLDER/install_apps_devbox.sh" && \
+    devbox_environment=$(devbox global shellenv) && \
+    eval "$devbox_environment"; then
+    print_ok
+else
+    print_fail
+fi
 
 ####################################################################################
 # Global npm packages
@@ -117,7 +125,7 @@ print_ok || print_fail
 print_headline "Setup VPNs"
 
 "$BASE_FOLDER/setup_vpn.sh" && \
-print_todo "Open the VPN config UI and enter your credentials (username, password)" && \
+print_todo "Import required .ovpn files from ~/mydata/auth_certificates_keys/vpn/ in the VPN config UI and enter your credentials" && \
 print_todo "Check that the checkboxes 'Use this connection only for resources on its network' are ticked for IPv4 and IPv6" || \
 print_fail
 
@@ -157,8 +165,12 @@ print_ok || print_fail
 
 print_headline "Setup IntelliJ IDEA desktop entry"
 
-"$BASE_FOLDER/setup_idea_desktop_entry.sh" && \
-print_ok || print_fail
+if [[ -d "$HOME/myapps/intellij/idea/idea-latest" ]]; then
+    "$BASE_FOLDER/setup_idea_desktop_entry.sh" && \
+    print_ok || print_fail
+else
+    print_todo "Install IntelliJ IDEA and update the application menu entry by running setup_idea_desktop_entry.sh"
+fi
 
 ####################################################################################
 # Minikube
@@ -192,6 +204,11 @@ print_ok || print_fail
 ####################################################################################
 
 print_headline "End of setup. Close terminal now."
+
+if [[ "$SETUP_FAILED" -ne 0 ]]; then
+    echo "Setup finished with one or more errors. Review the FAILED steps above."
+    exit 1
+fi
 
 echo "Done."
 echo ""

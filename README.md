@@ -32,7 +32,9 @@ Boot from the USB drive and follow the installation steps.
 
 ## First steps after a fresh Linux installation
 
-1. Perform a full system upgrade (e.g. via `yay` or `apt`).
+1. Perform a full system upgrade:
+   - Ubuntu: `sudo apt update && sudo apt full-upgrade`
+   - EndeavourOS/Arch: `sudo pacman -Syu`
 1. Reboot.
 1. Log in to your Bitwarden vault via browser using email address, password, and your 2FA device (i.e. via the Bitwarden Authenticator app on your mobile phone).
    - There is a password hint.
@@ -50,6 +52,11 @@ Boot from the USB drive and follow the installation steps.
 ### Restore backup
 
 Follow the instructions at <https://github.com/tztz/backup>.
+
+Install `restic` before restoring, since it is needed by the restore script:
+
+- Ubuntu: `sudo apt install restic`
+- EndeavourOS/Arch: `sudo pacman -S restic`
 
 Note: You can download the needed `.backup.env` file from your Google Drive's `__INSTALL__` folder.
 If you wish you can also download the `backup_restore.sh` file from there but it's recommended to use the version from the GitHub repository.
@@ -78,6 +85,7 @@ After restoring the backup and running `setup_linux_box.sh`, new backups can be 
 - Download the IntelliJ IDEA (Ultimate) tgz file from the official homepage
 - Unpack it in `~/myapps/intellij/idea`
 - Update the symlink so that it points to the latest idea installation
+- Create/update the application menu entry by running `~/mydata/projects/private/shell-tools/setup_linux_box/setup_idea_desktop_entry.sh`
 - Log in to JetBrains account
 - Activate license
 
@@ -92,7 +100,7 @@ After restoring the backup and running `setup_linux_box.sh`, new backups can be 
 
 ### VPN
 
-The VPN configs are created during setup. After setup, add your credentials via the network manager settings UI (e.g. GNOME Settings → Network → VPN).
+VPN profiles are not currently created automatically by the setup script. Import the required `.ovpn` file from `~/mydata/auth_certificates_keys/vpn/` using your network manager, then add your credentials in its settings UI (e.g. GNOME Settings → Network → VPN).
 
 #### Work
 

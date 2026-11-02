@@ -3,6 +3,8 @@
 # Remove all "group" and "other" access from these files and directories.
 # Each path is handled independently so a missing one does not abort the rest.
 
+set -euo pipefail
+
 paths=(
     ~/mydata/.cert
     ~/mydata/.ssh/keys
