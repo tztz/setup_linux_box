@@ -25,6 +25,9 @@ curl -fsSL https://dl.google.com/linux/linux_signing_key.pub | sudo gpg --batch 
 # DBeaver signing key
 curl -fsSL https://dbeaver.io/debs/dbeaver.gpg.key | sudo gpg --batch --yes --dearmor -o /usr/share/keyrings/dbeaver.gpg || { echo "ERROR: Failed to add DBeaver GPG key" >&2; exit 1; }
 
+# Claude Code signing key
+curl -fsSL https://downloads.claude.ai/keys/claude-code.asc | sudo gpg --batch --yes --dearmor -o /usr/share/keyrings/claude-code.gpg || { echo "ERROR: Failed to add Claude Code GPG key" >&2; exit 1; }
+
 # --- Next, add the repository entries for the applications (with the correct
 # --- signed-by option to reference the GPG keys added above)
 
@@ -39,6 +42,9 @@ echo "deb [arch=amd64 signed-by=/usr/share/keyrings/google-chrome.gpg] https://d
 
 # DBeaver
 echo "deb [arch=amd64 signed-by=/usr/share/keyrings/dbeaver.gpg] https://dbeaver.io/debs/dbeaver-ce /" | sudo tee /etc/apt/sources.list.d/dbeaver.list > /dev/null
+
+# Claude Code
+echo "deb [arch=amd64 signed-by=/usr/share/keyrings/claude-code.gpg] https://downloads.claude.ai/claude-code/apt/stable stable main" | sudo tee /etc/apt/sources.list.d/claude-code.list > /dev/null
 
 # Refresh package lists so the newly added repositories are picked up
 sudo apt update

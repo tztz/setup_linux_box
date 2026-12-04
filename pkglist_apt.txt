@@ -16,3 +16,4 @@ kcat
 screen
 openconnect
 plantuml
+claude-code
