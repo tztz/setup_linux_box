@@ -47,6 +47,11 @@ print_headline "Check prerequisites"
 print_fail "~/mydata has not yet been restored from backup, this must be done first. Giving up." && \
 exit 1 || print_ok
 
+if ! "$BASE_FOLDER/install_apps.sh" --check-platform; then
+    print_fail "Platform check failed. Giving up."
+    exit 1
+fi
+
 ####################################################################################
 # File download
 ####################################################################################

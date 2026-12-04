@@ -4,7 +4,11 @@ Hello!
 
 Are you setting up a new Linux box? Then follow my setup instructions below.
 
-Note: Never store sensitive data like credentials, etc. in this project!
+Notes:
+
+- Never store sensitive data like credentials, etc. in this project!
+- The setup currently supports Ubuntu, EndeavourOS, and Arch Linux.
+  Other systems are rejected before setup begins.
 
 ## Table of Contents
 
@@ -42,9 +46,11 @@ Boot from the USB drive and follow the installation steps.
    - If you ever need to restore your Bitwarden vault, import the backed-up encrypted JSON export from your Google Drive's `Backups` folder. The password is your Bitwarden password.
 1. Restore backup (see [Restore backup](#restore-backup) section below).
 1. Run the setup script:
+
    ```sh
    ~/mydata/projects/private/shell-tools/setup_linux_box/setup_linux_box.sh
    ```
+
 1. Continue with further setups and settings (see [Setup apps](#setup-apps-more-settingsconfigurations) section below).
 
 ## Backup / Restore
@@ -91,12 +97,12 @@ After restoring the backup and running `setup_linux_box.sh`, new backups can be 
 
 ### Kafkio
 
- - Restore the Kafkio config (i.e. copy the `config` directory) from `~/mydata/backups/kafkio/...` to `~/.local/share/kafkio`
+- Restore the Kafkio config (i.e. copy the `config` directory) from `~/mydata/backups/kafkio/...` to `~/.local/share/kafkio`
 
 ### DBeaver
 
- - Open DBeaver
- - Import the DBeaver backup (export) from `~/mydata/backups/dbeaver/...`
+- Open DBeaver
+- Import the DBeaver backup (export) from `~/mydata/backups/dbeaver/...`
 
 ### VPN
 
@@ -105,3 +111,11 @@ VPN profiles are not currently created automatically by the setup script. Import
 #### Work
 
 Have a look at the `bin-private` folder. There you find the `*_vpn_connect.sh` file.
+
+## Tests
+
+Run the isolated reliability tests with:
+
+```sh
+PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -v
+```

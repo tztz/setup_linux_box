@@ -1,9 +1,8 @@
 #!/bin/bash
 
 if ! command -v terraform &> /dev/null; then
-    echo "terraform not found on PATH. Skipping autocomplete setup."
-    echo "Make sure terraform is installed (e.g. via devbox global) and run this script again."
-    exit 0
+    echo "terraform not found on PATH. Install it (e.g. via devbox global) and run this script again." >&2
+    exit 1
 fi
 
 # Enable tab completion (idempotent: skip if it was already installed)
@@ -12,7 +11,8 @@ exit_code=$?
 if echo "$output" | grep -qi "already installed"; then
     echo "Terraform autocomplete already installed. Skipping."
 elif [[ $exit_code -ne 0 ]]; then
-    echo "Warning: terraform -install-autocomplete failed: $output" >&2
+    echo "ERROR: terraform -install-autocomplete failed: $output" >&2
+    exit "$exit_code"
 else
     echo "Terraform autocomplete installed."
 fi

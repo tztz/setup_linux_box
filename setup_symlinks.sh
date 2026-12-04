@@ -4,6 +4,9 @@
 # This script establishes symlinks in order to be able to easily work with all centralized files and folders.
 # All relevant files and folders are centralized in the ~/mydata folder.
 #
+# The script reports failures at the end and exits with a nonzero status. Re-running symlink setup leaves
+# correctly configured links in place and preserves existing files in timestamped backups.
+#
 
 set -euo pipefail
 
@@ -105,13 +108,24 @@ function create_symlink {
 
     if [[ $do_create_symlink -eq 1 ]]; then
         if [[ -e "${fq_path_to_origin_target}" || $force_creating -eq 1 ]]; then
+            if [[ -L "${fq_path_to_dest_target}" && "$(readlink "${fq_path_to_dest_target}")" == "${fq_path_to_origin_target}" ]]; then
+                echo "Symlink already points to ${fq_path_to_origin_target}. Skipping."
+                return 0
+            fi
+
             # Only if target in the origin folder exists or $force_creating is true:
             run_as_target "$as_sudo" mkdir -p "${dest_folder}"
 
             if [[ -e "${fq_path_to_dest_target}" || -L "${fq_path_to_dest_target}" && ! -e "${fq_path_to_dest_target}" ]]; then
                 # If target exists or is broken link
+                local backup_path="${fq_path_to_dest_target}.setup_symlinks_backup_${backup_timestamp}"
+                local backup_index=1
+                while [[ -e "${backup_path}" || -L "${backup_path}" ]]; do
+                    backup_path="${fq_path_to_dest_target}.setup_symlinks_backup_${backup_timestamp}_${backup_index}"
+                    ((backup_index += 1))
+                done
                 echo "${backup_msg}"
-                run_as_target "$as_sudo" mv "${fq_path_to_dest_target}" "${fq_path_to_dest_target}.setup_symlinks_backup_${backup_timestamp}"
+                run_as_target "$as_sudo" mv "${fq_path_to_dest_target}" "${backup_path}"
             else
                 echo "Skipping b/c nothing to do: ${backup_msg}"
             fi

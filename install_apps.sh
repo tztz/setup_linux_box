@@ -11,15 +11,30 @@ if [[ "${BASE_FOLDER:-}" == '' ]]; then
     BASE_FOLDER=~/mydata/projects/private/shell-tools/setup_linux_box
 fi
 
-OPERATING_SYSTEM=$(uname -s)
+OPERATING_SYSTEM=$(uname -s) || exit 1
 INSTALL_FAILED=0
 
-if [[ "${OPERATING_SYSTEM}" == 'Linux' ]]; then
-    LINUX_DISTRIBUTION=$(sed -nE 's/^NAME="(.*)"$/\1/p' /etc/os-release)
+if [[ "${OPERATING_SYSTEM}" != 'Linux' ]]; then
+    echo "ERROR: Unsupported operating system: ${OPERATING_SYSTEM}" >&2
+    exit 1
+fi
 
-    # Install Linux apps ...
+LINUX_DISTRIBUTION=$(sed -nE 's/^ID="?([^"]+)"?$/\1/p' /etc/os-release) || exit 1
 
-    if [[ "${LINUX_DISTRIBUTION}" == 'EndeavourOS' || "${LINUX_DISTRIBUTION}" == 'Arch Linux' ]]; then
+case "${LINUX_DISTRIBUTION}" in
+    ubuntu|endeavouros|arch) ;;
+    *)
+        echo "ERROR: Unsupported Linux distribution: ${LINUX_DISTRIBUTION:-unknown}. Supported: Ubuntu, EndeavourOS, Arch Linux." >&2
+        exit 1
+        ;;
+esac
+
+if [[ "${1:-}" == '--check-platform' ]]; then
+    exit 0
+fi
+
+case "${LINUX_DISTRIBUTION}" in
+    endeavouros|arch)
         echo ">>>>  Installing via yay ..."
         "$BASE_FOLDER/install_apps_yay.sh" || INSTALL_FAILED=1
 
@@ -28,7 +43,8 @@ if [[ "${OPERATING_SYSTEM}" == 'Linux' ]]; then
 
         echo ">>>>  Starting the Docker engine ..."
         "$BASE_FOLDER/setup_docker.sh" || INSTALL_FAILED=1
-    else
+        ;;
+    ubuntu)
         echo ">>>>  Installing via apt ..."
         "$BASE_FOLDER/install_apps_apt.sh" || INSTALL_FAILED=1
 
@@ -40,13 +56,7 @@ if [[ "${OPERATING_SYSTEM}" == 'Linux' ]]; then
 
         echo ">>>>  Installing snap applications ..."
         "$BASE_FOLDER/install_apps_snap.sh" || INSTALL_FAILED=1
-    fi
-fi
-
-if [[ "${OPERATING_SYSTEM}" == 'Darwin' ]]; then
-    # Install macOS apps ...
-
-    echo "TODO: Install macOS apps"
-fi
+        ;;
+esac
 
 exit "$INSTALL_FAILED"
