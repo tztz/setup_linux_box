@@ -112,7 +112,9 @@ VPN profiles are not currently created automatically by the setup script. Import
 
 Have a look at the `bin-private` folder. There you find the `*_vpn_connect.sh` file.
 
-## Tests
+## For developers
+
+### Tests
 
 Run the isolated reliability tests with:
 
