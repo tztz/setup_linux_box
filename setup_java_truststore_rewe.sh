@@ -9,7 +9,8 @@
 # Usage:
 #    ./setup_java_truststore_rewe.sh [/path/to/java/home]
 #
-# If no argument is given, $JAVA_HOME is used by default.
+# If no argument is given, $JAVA_HOME is used by default. The selected Java home
+# must contain an executable bin/keytool.
 #
 # The REWE certs are expected to be found in ~/mydata/auth_certificates_keys/rewedigital/java/cacerts,
 # which is not part of this repo.
@@ -36,6 +37,13 @@ if [[ -z "${JAVA_HOME_DIR}" || ! -d "${JAVA_HOME_DIR}/lib/security" ]]; then
     echo "Error: Java home is not set or '${JAVA_HOME_DIR}/lib/security' does not exist." >&2
     echo "Usage: $0 [/path/to/java/home]" >&2
     echo "If no path is given, JAVA_HOME is used (currently: '${JAVA_HOME:-<unset>}')." >&2
+    exit 1
+fi
+
+JAVA_HOME_DIR=$(cd "${JAVA_HOME_DIR}" && pwd -P) || exit 1
+KEYTOOL="${JAVA_HOME_DIR}/bin/keytool"
+if [[ ! -f "${KEYTOOL}" || ! -x "${KEYTOOL}" ]]; then
+    echo "Error: executable keytool not found at '${KEYTOOL}'." >&2
     exit 1
 fi
 
@@ -142,7 +150,7 @@ import_rewedigital_certs() {
         #    bundle's own aliases and inflate the entry count -> not idempotent.
         #    -noprompt overwrites entries with matching aliases; bundle-only entries
         #    (the REWE CAs) are preserved.
-        keytool -importkeystore \
+        "${KEYTOOL}" -importkeystore \
             -srckeystore "${pristine_backup}" -srcstorepass "${CACERTS_PASSWORD}" \
             -destkeystore "./${new_store}" -deststoretype JKS -deststorepass "${CACERTS_PASSWORD}" \
             -noprompt || exit 1
@@ -152,9 +160,9 @@ import_rewedigital_certs() {
         for entry in "${REWE_CERTS[@]}"; do
             cert_alias="${entry%%|*}"
             cert_file="${entry#*|}"
-            keytool -delete -alias "${cert_alias}" -keystore "./${new_store}" \
+            "${KEYTOOL}" -delete -alias "${cert_alias}" -keystore "./${new_store}" \
                 -storepass "${CACERTS_PASSWORD}" -noprompt >/dev/null 2>&1
-            keytool -import -alias "${cert_alias}" -keystore "./${new_store}" -file "${cert_file}" \
+            "${KEYTOOL}" -import -alias "${cert_alias}" -keystore "./${new_store}" -file "${cert_file}" \
                 -trustcacerts -noprompt -storepass "${CACERTS_PASSWORD}" || exit 1
         done
     ) || return 1

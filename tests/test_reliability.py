@@ -179,6 +179,59 @@ class ReliabilityTests(unittest.TestCase):
         self.assertNotEqual(missing.returncode, 0)
         self.assertIn("terraform not found", missing.stderr)
 
+    def test_truststore_uses_keytool_from_selected_relative_java_home(self):
+        # Given
+        java_home = self.home / "selected jdk"
+        security = java_home / "lib/security"
+        security.mkdir(parents=True)
+        (security / "cacerts").write_text("stock\n")
+        keytool = java_home / "bin/keytool"
+        keytool.parent.mkdir()
+        keytool.write_text('#!/bin/bash\nprintf "%s\\n" "$1" >> "$KEYTOOL_LOG"\n')
+        keytool.chmod(0o755)
+        self.stub("keytool", 'echo "wrong keytool" >&2; exit 1')
+        certs = self.home / "mydata/auth_certificates_keys/rewedigital/java/cacerts"
+        certs.mkdir(parents=True)
+        (certs / "cacerts_rewedigital.cer").write_text("bundle\n")
+        log = self.home / "keytool.log"
+        self.env["KEYTOOL_LOG"] = str(log)
+        self.env["JAVA_HOME"] = str(self.home / "different-jdk")
+
+        # When
+        result = subprocess.run(
+            [str(ROOT / "setup_java_truststore_rewe.sh"), "selected jdk"],
+            cwd=self.home,
+            env=self.env,
+            text=True,
+            capture_output=True,
+            check=False,
+        )
+
+        # Then
+        self.assertEqual(result.returncode, 0, result.stderr)
+        calls = log.read_text().splitlines()
+        self.assertEqual(calls[0], "-importkeystore")
+        self.assertEqual(calls[1:], ["-delete", "-import"] * 10)
+        self.assertEqual((security / "backups/cacerts.pristine").read_text(), "stock\n")
+
+    def test_truststore_rejects_missing_selected_keytool_before_modifying_files(self):
+        # Given
+        java_home = self.home / "jdk"
+        security = java_home / "lib/security"
+        security.mkdir(parents=True)
+        (security / "cacerts").write_text("stock\n")
+        self.stub("keytool", "exit 0")
+        self.env["JAVA_HOME"] = str(java_home)
+
+        # When
+        result = self.run_script("setup_java_truststore_rewe.sh")
+
+        # Then
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("executable keytool not found", result.stderr)
+        self.assertEqual((security / "cacerts").read_text(), "stock\n")
+        self.assertFalse((security / "backups").exists())
+
 
 if __name__ == "__main__":
     unittest.main()
