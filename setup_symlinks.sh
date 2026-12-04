@@ -254,6 +254,7 @@ function start {
     create_symlink "$ORIGIN_HOME_FOLDER"                      .gnupg              "$HOME_FOLDER"                                0 0
     create_symlink "$ORIGIN_HOME_FOLDER"                      .kube               "$HOME_FOLDER"                                0 0
     create_symlink "$ORIGIN_HOME_FOLDER"                      .ssh                "$HOME_FOLDER"                                0 0
+    create_symlink "$ORIGIN_HOME_FOLDER"                      .claude             "$HOME_FOLDER"                                0 0
 
     create_symlink "$ORIGIN_HOME_FOLDER/.config"              locale.conf         "$HOME_FOLDER/.config"                        0 0
     create_symlink "$ORIGIN_HOME_FOLDER/.config"              k9s                 "$HOME_FOLDER/.config"                        0 0
